@@ -14,6 +14,7 @@ export function ShortcutsModal() {
     '工具切換': SHORTCUTS.filter(s => s.action.startsWith('tool-')),
     '編輯操作': SHORTCUTS.filter(s => ['undo', 'redo', 'delete'].includes(s.action)),
     '選擇操作': SHORTCUTS.filter(s => ['select-all', 'deselect-all', 'cancel', 'confirm'].includes(s.action)),
+    '影像操作': SHORTCUTS.filter(s => ['image-previous', 'image-next'].includes(s.action)),
     '類別快選': SHORTCUTS.filter(s => s.action.startsWith('category-')),
     '其他': SHORTCUTS.filter(s => ['save', 'show-shortcuts'].includes(s.action)),
   };

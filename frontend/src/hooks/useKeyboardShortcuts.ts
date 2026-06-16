@@ -27,6 +27,10 @@ export const SHORTCUTS: ShortcutKey[] = [
   { key: 'a', ctrlKey: true, description: '全選', action: 'select-all' },
   { key: 'd', ctrlKey: true, description: '取消全選', action: 'deselect-all' },
   { key: 'Escape', description: '取消/清除', action: 'cancel' },
+
+  // 影像切換
+  { key: 'ArrowLeft', description: '上一張影像', action: 'image-previous' },
+  { key: 'ArrowRight', description: '下一張影像', action: 'image-next' },
   
   // 確認操作
   { key: 'Enter', description: '確認標註', action: 'confirm' },
@@ -71,7 +75,10 @@ export function useKeyboardShortcuts({ onConfirm }: UseKeyboardShortcutsProps = 
     copySelectedAnnotations,
     startPasting,
     cancelPaste,
-    isPasting
+    isPasting,
+    images,
+    currentImage,
+    setCurrentImage
   } = useAnnotationStore();
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
@@ -87,6 +94,35 @@ export function useKeyboardShortcuts({ onConfirm }: UseKeyboardShortcutsProps = 
     }
 
     const { key, ctrlKey, shiftKey, altKey } = event;
+
+    // 影像切換
+    if (!ctrlKey && !shiftKey && !altKey && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+      if (images.length === 0) return;
+
+      const currentIndex = currentImage
+        ? images.findIndex(image => image.id === currentImage.id)
+        : -1;
+
+      if (key === 'ArrowLeft' && currentIndex > 0) {
+        setCurrentImage(images[currentIndex - 1]);
+        event.preventDefault();
+        return;
+      }
+
+      if (key === 'ArrowRight') {
+        if (currentIndex === -1) {
+          setCurrentImage(images[0]);
+          event.preventDefault();
+          return;
+        }
+
+        if (currentIndex < images.length - 1) {
+          setCurrentImage(images[currentIndex + 1]);
+          event.preventDefault();
+          return;
+        }
+      }
+    }
 
     // 工具切換
     if (!ctrlKey && !shiftKey && !altKey) {
@@ -232,6 +268,9 @@ export function useKeyboardShortcuts({ onConfirm }: UseKeyboardShortcutsProps = 
     startPasting,
     cancelPaste,
     isPasting,
+    images,
+    currentImage,
+    setCurrentImage,
     onConfirm
   ]);
 
@@ -257,6 +296,8 @@ export function formatShortcut(shortcut: ShortcutKey): string {
   if (key === 'Escape') key = 'Esc';
   if (key === 'Delete') key = 'Del';
   if (key === 'Backspace') key = '⌫';
+  if (key === 'ArrowLeft') key = '←';
+  if (key === 'ArrowRight') key = '→';
   
   parts.push(key.toUpperCase());
   return parts.join(' + ');
